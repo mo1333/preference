@@ -1,0 +1,116 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meine erste Web App</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f3f5f9;
+      color: #202938;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+
+    .card {
+      background: white;
+      padding: 36px;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 8px 30px #00000012;
+      text-align: center;
+    }
+
+    h1 { margin-top: 0; }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      margin: 15px 0;
+      font-size: 16px;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      background: #2563eb;
+      color: white;
+      border: 0;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    button:hover { background: #1d4ed8; }
+
+    .error { color: #dc2626; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+  <div class="card" id="login">
+    <h1>Willkommen 👋</h1>
+    <p>Bitte gib dein Passwort ein.</p>
+
+    <input
+      type="password"
+      id="password"
+      placeholder="Passwort"
+      onkeydown="if(event.key === 'Enter') login()"
+    >
+
+    <button onclick="login()">Einloggen</button>
+    <p class="error" id="error"></p>
+  </div>
+
+  <div class="card hidden" id="app">
+    <h1>🎉 Login erfolgreich!</h1>
+    <p>Willkommen in deiner ersten Web App.</p>
+    <p>Hier kannst du später beliebige Funktionen ergänzen.</p>
+    <button onclick="logout()">Logout</button>
+  </div>
+
+  <script>
+    // DEMO ONLY: Nicht für echte Sicherheit geeignet!
+    const CORRECT_PASSWORD = "test1234";
+
+    function login() {
+      const password = document.getElementById("password").value;
+
+      if (password === CORRECT_PASSWORD) {
+        sessionStorage.setItem("loggedIn", "true");
+        showApp();
+      } else {
+        document.getElementById("error").textContent =
+          "Falsches Passwort. Bitte erneut versuchen.";
+      }
+    }
+
+    function showApp() {
+      document.getElementById("login").classList.add("hidden");
+      document.getElementById("app").classList.remove("hidden");
+    }
+
+    function logout() {
+      sessionStorage.removeItem("loggedIn");
+      location.reload();
+    }
+
+    if (sessionStorage.getItem("loggedIn") === "true") {
+      showApp();
+    }
+  </script>
+
+</body>
+</html>
