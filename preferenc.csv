@@ -1,3 +1,2 @@
 id,created_at,dealer,game_type,caller,home_player,inviter,invited,alex_tricks,mela_tricks,michi_tricks,hand,fee_cents,cap_enabled,cap_cents
-"2d9b1ec9-8511-448a-9b1a-fb1419442dcd","2026-12-20T17:04:39.052Z","0","2","1","-1","-1","-1","2","6","2","false","10","false","30"
-"ccee3dc7-ccbe-4afb-959b-7f3dac06897d","2026-12-20T17:21:30.109Z","1","g4","0","-1","-1","-1","10","0","0","false","10","false","30"
+
