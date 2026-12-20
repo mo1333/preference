@@ -85,7 +85,12 @@ async function getGithubFile(env) {
   );
 
   if(res.status===404) return {sha:null,content:null};
-  if(!res.ok) throw new Error("GitHub-Lesefehler: "+res.status);
+  if(!res.ok) {
+    const detail = await res.text();
+    throw new Error(
+      "GitHub-Lesefehler: " + res.status + " – " + detail
+    );
+  }
 
   const data=await res.json();
   const bytes=base64ToBytes(data.content.replace(/\n/g,""));

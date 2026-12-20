@@ -844,6 +844,104 @@ async function undo() {
   await saveToGitHub();
 }
 
+
+/* CSV IMPORT */
+
+function parseCSV(csv) {
+  if (!csv || !csv.trim()) return [];
+
+  // CSV-Zeilen und Felder korrekt unter Berücksichtigung
+  // von Anführungszeichen zerlegen.
+  function parseRows(text) {
+    const rows = [];
+    let row = [];
+    let field = "";
+    let quoted = false;
+
+    for (let i = 0; i < text.length; i++) {
+      const char = text[i];
+      const next = text[i + 1];
+
+      if (char === '"') {
+        if (quoted && next === '"') {
+          field += '"';
+          i++;
+        } else {
+          quoted = !quoted;
+        }
+      } else if (char === "," && !quoted) {
+        row.push(field);
+        field = "";
+      } else if (
+        (char === "\n" || char === "\r") &&
+        !quoted
+      ) {
+        if (char === "\r" && next === "\n") i++;
+
+        row.push(field);
+
+        if (row.some(value => value !== "")) {
+          rows.push(row);
+        }
+
+        row = [];
+        field = "";
+      } else {
+        field += char;
+      }
+    }
+
+    row.push(field);
+
+    if (row.some(value => value !== "")) {
+      rows.push(row);
+    }
+
+    return rows;
+  }
+
+  const rows = parseRows(csv.trim());
+  if (!rows.length) return [];
+
+  const headers = rows[0].map(h => h.trim());
+
+  const expected = HEADER.split(",");
+
+  if (
+    headers.length !== expected.length ||
+    !expected.every((h, i) => headers[i] === h)
+  ) {
+    throw new Error("CSV-Spalten stimmen nicht mit dem erwarteten Format überein.");
+  }
+
+  return rows.slice(1).map(row => {
+    const data = Object.fromEntries(
+      headers.map((header, i) => [header, row[i] ?? ""])
+    );
+
+    return {
+      id: data.id,
+      created_at: data.created_at,
+      dealer: Number(data.dealer),
+      type: data.game_type,
+      caller: Number(data.caller),
+      home: Number(data.home_player),
+      inviter: Number(data.inviter),
+      invited: Number(data.invited),
+      tricks: [
+        Number(data.alex_tricks),
+        Number(data.mela_tricks),
+        Number(data.michi_tricks)
+      ],
+      hand: data.hand === "true",
+      fee: Number(data.fee_cents),
+      capEnabled: data.cap_enabled === "true",
+      cap: Number(data.cap_cents)
+    };
+  });
+}
+
+
 /* CSV EXPORT */
 
 function csvCell(value) {
