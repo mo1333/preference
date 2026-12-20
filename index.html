@@ -233,6 +233,7 @@ button:disabled {
       <option value="g1">Geschäft 1 – Treff</option>
       <option value="g2">Geschäft 2 – Pik</option>
       <option value="g3">Geschäft 3 – Karo</option>
+      <option value="g4">Geschäft 4 – Herz</option>
       <option value="5">5 – Bettler</option>
       <option value="6">6 – Mord</option>
       <option value="7">7 – Plauderer aufgedeckt</option>
@@ -398,10 +399,11 @@ function gameName(type) {
     "1": "1 – Treff",
     "2": "2 – Pik",
     "3": "3 – Karo",
-    "4": "Herz",
+    "4": "4 - Herz",
     "g1": "Geschäft 1",
     "g2": "Geschäft 2",
     "g3": "Geschäft 3",
+    "g4": "Herz",
     "5": "5 – Bettler",
     "6": "6 – Mord",
     "7": "7 – Plauderer",
@@ -438,7 +440,7 @@ function initSelectors() {
 
 function updateForm() {
   const type = $("type").value;
-  const premium = ["5", "6", "7", "8"].includes(type);
+  const premium = ["5", "6", "7", "8", "g4"].includes(type);
   const isNull = type === "null";
   const home = Number($("home").value);
 
@@ -530,8 +532,8 @@ function replay() {
       });
 
     } else {
-      const premium = ["5","6","7","8"].includes(type);
-      const heart = type === "4";
+      const premium = ["5","6","7","8","g4"].includes(type);
+      const heart = type === "4" || type === "g4";
 
       const target =
         type === "5" || type === "7" ? 0 :
@@ -703,7 +705,7 @@ function render() {
 function addGame() {
   const type = $("type").value;
 
-  const premium = ["5","6","7","8"].includes(type);
+  const premium = ["5", "6", "7", "8", "g4"].includes(type);
   const isNull = type === "null";
 
   const caller = Number($("caller").value);
