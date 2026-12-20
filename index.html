@@ -5,6 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Meine erste Web App</title>
+
   <style>
     * { box-sizing: border-box; }
 
@@ -53,12 +54,19 @@
 
     button:hover { background: #1d4ed8; }
 
+    button:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
     .error { color: #dc2626; }
     .hidden { display: none; }
   </style>
 </head>
+
 <body>
 
+  <!-- LOGIN -->
   <div class="card" id="login">
     <h1>Willkommen 👋</h1>
     <p>Bitte gib dein Passwort ein.</p>
@@ -67,49 +75,126 @@
       type="password"
       id="password"
       placeholder="Passwort"
+      autocomplete="current-password"
       onkeydown="if(event.key === 'Enter') login()"
     >
 
-    <button onclick="login()">Einloggen</button>
+    <button id="loginButton" onclick="login()">
+      Einloggen
+    </button>
+
     <p class="error" id="error"></p>
   </div>
 
+  <!-- APP -->
   <div class="card hidden" id="app">
     <h1>🎉 Login erfolgreich!</h1>
     <p>Willkommen in deiner ersten Web App.</p>
     <p>Hier kannst du später beliebige Funktionen ergänzen.</p>
+
     <button onclick="logout()">Logout</button>
   </div>
 
   <script>
-    // DEMO ONLY: Nicht für echte Sicherheit geeignet!
-    const CORRECT_PASSWORD = "test1234";
 
-    function login() {
-      const password = document.getElementById("password").value;
+    // SHA-256 HASH DES PASSWORTS
+    const CORRECT_HASH =
+      "2dd772d1f62e4bfb0175ba39822fdf79b087d0151b3a2e978129e0a10066460a";
 
-      if (password === CORRECT_PASSWORD) {
-        sessionStorage.setItem("loggedIn", "true");
-        showApp();
-      } else {
-        document.getElementById("error").textContent =
-          "Falsches Passwort. Bitte erneut versuchen.";
+
+    // Passwort in SHA-256 umwandeln
+    async function hashPassword(password) {
+
+      const data = new TextEncoder().encode(password);
+
+      const hash = await crypto.subtle.digest(
+        "SHA-256",
+        data
+      );
+
+      return Array.from(new Uint8Array(hash))
+        .map(b => b.toString(16).padStart(2, "0"))
+        .join("");
+    }
+
+
+    // LOGIN
+    async function login() {
+
+      const passwordInput = document.getElementById("password");
+      const error = document.getElementById("error");
+      const button = document.getElementById("loginButton");
+
+      const password = passwordInput.value;
+
+      error.textContent = "";
+
+      if (!password) {
+        error.textContent = "Bitte Passwort eingeben.";
+        return;
+      }
+
+      button.disabled = true;
+      button.textContent = "Prüfe Passwort...";
+
+      try {
+
+        const enteredHash = await hashPassword(password);
+
+        if (enteredHash === CORRECT_HASH) {
+
+          sessionStorage.setItem("loggedIn", "true");
+          showApp();
+
+        } else {
+
+          error.textContent =
+            "Falsches Passwort. Bitte erneut versuchen.";
+
+        }
+
+      } catch (err) {
+
+        error.textContent =
+          "Fehler bei der Passwortprüfung.";
+
+      } finally {
+
+        button.disabled = false;
+        button.textContent = "Einloggen";
+        passwordInput.value = "";
+
       }
     }
 
+
+    // APP ANZEIGEN
     function showApp() {
+
       document.getElementById("login").classList.add("hidden");
+
       document.getElementById("app").classList.remove("hidden");
+
     }
 
+
+    // LOGOUT
     function logout() {
+
       sessionStorage.removeItem("loggedIn");
+
       location.reload();
+
     }
 
+
+    // SESSION PRÜFEN
     if (sessionStorage.getItem("loggedIn") === "true") {
+
       showApp();
+
     }
+
   </script>
 
 </body>

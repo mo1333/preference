@@ -1,12 +1,3 @@
-
-# Meine erste Web App
-
-Eine einfache Web App mit Passwortabfrage.
-
-## Test-Zugang
-
-Passwort: test1234
-
 ## Technologien
 - HTML
 - CSS
